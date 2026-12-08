@@ -166,21 +166,29 @@ PlasmaCore.Dialog {
     FocusScope {
         id: fs
         focus: true
-        Layout.minimumWidth:  (root.gridCellWidth * Plasmoid.configuration.numberColumns) + scrollBarMetrics.width + innerPadding*2
-        Layout.minimumHeight: main.headerLabelRow.height
-                              + main.searchBar.height
-                              + main.contentY.y
-                              + main.itemSpacing * 3
-                              + (root.gridCellHeight * rows)
-                              + innerPadding / 2
-        Layout.maximumWidth: Layout.minimumWidth
-        Layout.maximumHeight: Layout.minimumHeight
-        
+
+        readonly property int contentWidth: (root.gridCellWidth * Plasmoid.configuration.numberColumns) + scrollBarMetrics.width + innerPadding * 2
+        readonly property int contentHeight: main.headerLabelRow.height
+                                              + main.searchBar.height
+                                              + main.contentY.y
+                                              + main.itemSpacing * 3
+                                              + (root.gridCellHeight * rows)
+                                              + innerPadding / 2
+
         // We want the MainView to have an uniform margin through different plasma themes
         property real innerPadding: 15 
 
+        // PlasmaCore.Dialog sizes itself from mainItem when it has no layout
+        // hints. Keep an explicit size so the dialog is never empty, and
+        // reapply it whenever the available content size changes.
+        width: contentWidth
+        height: contentHeight
+        onContentWidthChanged: width = contentWidth
+        onContentHeightChanged: height = contentHeight
+
         Item {
-          id: mainItem
+          id: dialogContent
+
           x: - dialogSvg.margins.left
           y: - dialogSvg.margins.top
           width: parent.width + dialogSvg.margins.left + dialogSvg.margins.right
@@ -202,6 +210,11 @@ PlasmaCore.Dialog {
     }
 
     Component.onCompleted: {
+        // Reassign mainItem once the content bindings have been evaluated so
+        // PlasmaCore.Dialog resyncs to the final content size.
+        mainItem = null;
+        mainItem = fs;
+
         kicker.reset.connect(reset);
        // windowSystem.hidden.connect(reset);
         rootModel.refresh();

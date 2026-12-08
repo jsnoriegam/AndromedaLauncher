@@ -31,8 +31,44 @@ Item {
     id: root
 
     property QtObject dashWindow: null
+    property real lastToggleTime: 0
+    property real lastClosedTime: 0
+
     readonly property bool useCustomButtonImage: Plasmoid.configuration.useCustomButtonImage
         && String(Plasmoid.configuration.customButtonImage || "").length > 0
+
+    function togglePopup() {
+        const now = Date.now();
+
+        // The panel can deliver both the MouseArea click and Plasmoid.activated
+        // for a single press. Ignore the duplicate activation.
+        if (now - root.lastToggleTime < 250) {
+            return;
+        }
+        root.lastToggleTime = now;
+
+        if (!root.dashWindow) {
+            return;
+        }
+
+        if (root.dashWindow.visible) {
+            root.dashWindow.visible = false;
+        } else if (now - root.lastClosedTime >= 250) {
+            // hideOnWindowDeactivate already closed the popup when the click
+            // reached the panel icon; don't immediately reopen it.
+            root.dashWindow.visible = true;
+        }
+    }
+
+    Connections {
+        target: root.dashWindow
+
+        function onVisibleChanged() {
+            if (root.dashWindow && !root.dashWindow.visible) {
+                root.lastClosedTime = Date.now();
+            }
+        }
+    }
 
     Kirigami.Icon {
         id: buttonIcon
@@ -91,9 +127,7 @@ Item {
         hoverEnabled: true
 
         onClicked: {
-            if (root.dashWindow) {
-                root.dashWindow.visible = !root.dashWindow.visible;
-            }
+            root.togglePopup();
         }
     }
 
@@ -104,10 +138,6 @@ Item {
 
     Component.onCompleted: {
         dashWindow = menuRepresentationComponent.createObject(root);
-        Plasmoid.activated.connect(function() {
-            if (dashWindow) {
-                dashWindow.visible = !dashWindow.visible;
-            }
-        });
+        Plasmoid.activated.connect(root.togglePopup);
     }
 }

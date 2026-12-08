@@ -180,31 +180,41 @@ Item {
         text: pinnedModel == 0 ? i18n("Favorite Apps") : i18n("Recent Apps")
       }
 
-      PlasmaComponents.ComboBox {
-        id: categoryCombo
+      Item {
+        id: categorySelector
         visible: main.showAllApps
         Layout.fillWidth: true
         Layout.minimumWidth: Kirigami.Units.gridUnit * 9
-        font.family: textFont
-        font.pointSize: textSize
-        textRole: "text"
-        model: {
-          const appList = stack.currentItem;
-          if (!main.showAllApps || !appList || !appList.appsCategoriesList) {
-            return [];
+        Layout.preferredHeight: categoryCombo.implicitHeight
+
+        PlasmaComponents.ComboBox {
+          id: categoryCombo
+          anchors.left: parent.left
+          anchors.right: parent.right
+          anchors.verticalCenter: parent.verticalCenter
+          implicitWidth: Kirigami.Units.gridUnit * 12
+          implicitHeight: Kirigami.Units.gridUnit * 2.5
+          font.family: textFont
+          font.pointSize: textSize
+          textRole: "text"
+          model: {
+            const appList = stack.currentItem;
+            if (!main.showAllApps || !appList || !appList.appsCategoriesList) {
+              return [];
+            }
+            return appList.appsCategoriesList.map(category => ({ text: category.name }));
           }
-          return appList.appsCategoriesList.map(category => ({ text: category.name }));
-        }
-        currentIndex: main.categoryIndex()
-        onActivated: index => {
-          const appList = stack.currentItem;
-          if (appList && appList.setCurrentCategory) {
-            appList.setCurrentCategory(index);
-            // Selecting an entry writes currentIndex internally and breaks the
-            // binding above, so restore it to keep the selector in sync with
-            // the list whenever the category changes from elsewhere.
-            categoryCombo.currentIndex = Qt.binding(main.categoryIndex);
-            searchBar.textField.forceActiveFocus(Qt.TabFocusReason);
+          currentIndex: main.categoryIndex()
+          onActivated: index => {
+            const appList = stack.currentItem;
+            if (appList && appList.setCurrentCategory) {
+              appList.setCurrentCategory(index);
+              // Selecting an entry writes currentIndex internally and breaks the
+              // binding above, so restore it to keep the selector in sync with
+              // the list whenever the category changes from elsewhere.
+              categoryCombo.currentIndex = Qt.binding(main.categoryIndex);
+              searchBar.textField.forceActiveFocus(Qt.TabFocusReason);
+            }
           }
         }
       }
@@ -222,7 +232,7 @@ Item {
 
       //  icon.name: showAllApps ? "go-previous" : "go-next"
         icon.height: 15
-        icon.width: icon.height
+        icon.width: 15
 
         font.pointSize: textSize
         font.family: textFont
