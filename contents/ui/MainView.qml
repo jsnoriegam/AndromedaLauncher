@@ -74,11 +74,18 @@ Item {
   }
 
   function reset(){
+    categoryPopup.close();
     showAllApps = false;
     searchBar.textField.clear();
     stack.replace(pinnedAppsComponent)
     if (main.visible) {
       searchBar.textField.forceActiveFocus();
+    }
+  }
+
+  onShowAllAppsChanged: {
+    if (!showAllApps) {
+      categoryPopup.close();
     }
   }
 
@@ -225,6 +232,7 @@ Item {
         Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
 
         onClicked: {
+          categoryPopup.close();
           showAllApps = !showAllApps;
           stack.replace(showAllApps ? allAppsComponent : pinnedAppsComponent)
           searchBar.textField.forceActiveFocus(Qt.BacktabFocusReason);
@@ -326,10 +334,10 @@ Item {
 
     parent: mainLabelGrid
     x: 0
-    y: mainLabelGrid.height
+    y: mainLabelGrid.height + 6
     width: 280
-    height: Math.min(categoryList.contentHeight + 8, 420)
-    padding: 4
+    height: Math.min(categoryList.contentHeight + 12, 420)
+    padding: 6
     modal: false
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
@@ -402,6 +410,7 @@ Item {
   }
 
   onSearchingChanged: {
+    categoryPopup.close();
     if(searching){
       stack.replace(searchComponent)
     } else if(showAllApps) {
