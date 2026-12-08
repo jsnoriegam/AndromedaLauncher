@@ -15,8 +15,24 @@
       <default>false</default>
     </entry>
     <entry name="customButtonImage" type="Url">
-      <label>The URL of the custtom image to use instead of an icon in the compact representation (e.g. on a small panel).</label>
+      <label>The URL of the custom image to use instead of an icon in the compact representation (e.g. on a small panel).</label>
       <default></default>
+    </entry>
+    <entry name="favoriteApps" type="StringList">
+      <label>The list of favorite applications.</label>
+      <default></default>
+    </entry>
+    <entry name="favoriteSystemActions" type="StringList">
+      <label>The list of favorite system actions.</label>
+      <default></default>
+    </entry>
+    <entry name="favoritesPortedToKAstats" type="Bool">
+      <label>Whether the favorites have already been migrated to KActivitiesStats.</label>
+      <default>false</default>
+    </entry>
+    <entry name="recentOrdering" type="Int">
+      <label>How to order recent items.</label>
+      <default>0</default>
     </entry>
     <entry name="activationIndicator" type="Bool">
       <label>Shows an indicator underneath the launcher's icon when the launcher is opened.</label>
@@ -93,6 +109,12 @@
      <entry name="numberOfRows" type="Int">
       <label>Number of rows to favorites apps grid</label>
       <default>3</default>
+    </entry>
+    <entry name="iconSpacing" type="Int">
+      <label>Space between the icons in the grids.</label>
+      <default>8</default>
+      <min>0</min>
+      <max>32</max>
     </entry>
   </group>
 </kcfg>

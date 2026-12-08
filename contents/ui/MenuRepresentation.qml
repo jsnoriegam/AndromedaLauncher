@@ -36,10 +36,12 @@ PlasmaCore.Dialog {
     objectName: "popupWindow"
     flags: Qt.WindowStaysOnTopHint
 
-    location: Plasmoid.configuration.floating || Plasmoid.configuration.launcherPosition == 2 ? "Floating" : Plasmoid.location
+    location: Plasmoid.configuration.floating || Plasmoid.configuration.launcherPosition == 2 ? PlasmaCore.Types.Floating : Plasmoid.location
     hideOnWindowDeactivate: true
 
     Plasmoid.status: root.visible ? PlasmaCore.Types.RequiresAttentionStatus : PlasmaCore.Types.PassiveStatus
+
+    property int iconSpacing: Plasmoid.configuration.iconSpacing
 
     property int iconSize: { 
       switch(Plasmoid.configuration.appsIconSize){
@@ -56,7 +58,10 @@ PlasmaCore.Dialog {
                                      + (2 * Math.max(highlightItemSvg.margins.top + highlightItemSvg.margins.bottom,
                                                      highlightItemSvg.margins.left + highlightItemSvg.margins.right))
     property int cellSizeWidth: cellSizeHeight //+ Kirigami.Units.gridUnit
-    
+
+    readonly property int gridCellWidth: cellSizeWidth + iconSpacing
+    readonly property int gridCellHeight: cellSizeHeight + iconSpacing
+
     property int rows: Plasmoid.configuration.numberOfRows
     
     onVisibleChanged: {
@@ -91,28 +96,35 @@ PlasmaCore.Dialog {
     }
 
     function popupPosition(width, height) {
-        var screenAvail = Plasmoid.availableScreenRect;
-        var screen/*Geom*/ = kicker.screenGeometry;
-        //QtBug - QTBUG-64115
-        /*var screen = Qt.rect(screenAvail.x + screenGeom.x,
-            screenAvail.y + screenGeom.y,
-            screenAvail.width,
-            screenAvail.height);*/
+        var screen = kicker.screenGeometry;
+
+        var anchor = (typeof parent !== "undefined" && parent !== null) ? parent : null;
+        var anchorHeight = (anchor && anchor.height !== undefined) ? anchor.height : 0;
+        var anchorWidth = (anchor && anchor.width !== undefined) ? anchor.width : 0;
 
         var offset = 0
 
         if (Plasmoid.configuration.offsetX > 0 && Plasmoid.configuration.floating) {
           offset = Plasmoid.configuration.offsetX
         } else {
-          offset = plasmoid.configuration.floating ? parent.height * 0.35 : 0
+          offset = Plasmoid.configuration.floating ? anchorHeight * 0.35 : 0
         }
+
         // Fall back to bottom-left of screen area when the applet is on the desktop or floating.
         var x = offset;
         var y = screen.height - height - offset;
         var horizMidPoint = screen.x + (screen.width / 2);
         var vertMidPoint = screen.y + (screen.height / 2);
-        var appletTopLeft = parent.mapToGlobal(0, 0);
-        var appletBottomLeft = parent.mapToGlobal(0, parent.height);
+
+        var appletTopLeft;
+        if (anchor && anchor.mapToGlobal) {
+            appletTopLeft = anchor.mapToGlobal(0, 0);
+        } else {
+            // No visual anchor available: use the screen edge where the panel lives.
+            var fallbackX = screen.x + (screen.width - anchorWidth) / 2;
+            var fallbackY = Plasmoid.location === PlasmaCore.Types.TopEdge ? screen.y : screen.y + screen.height - anchorHeight;
+            appletTopLeft = Qt.point(fallbackX, fallbackY);
+        }
 
         if (Plasmoid.configuration.launcherPosition != 0){
           x = horizMidPoint - width / 2;
@@ -130,19 +142,19 @@ PlasmaCore.Dialog {
         if (Plasmoid.configuration.launcherPosition != 2){
           if (Plasmoid.location == PlasmaCore.Types.TopEdge) {
             if (Plasmoid.configuration.floating) {
-                          /*this is floatingAvatar.width*/
+              /*this is floatingAvatar.width*/
               if (Plasmoid.configuration.offsetY > 0) {
                 offset = (125 * 1) / 2 + Plasmoid.configuration.offsetY
               } else {
-                offset = (125 * 1) / 2 + parent.height * 0.125
+                offset = (125 * 1) / 2 + anchorHeight * 0.125
               }
             }
-            y = screen.y + parent.height + panelSvg.margins.bottom + offset;
+            y = screen.y + anchorHeight + panelSvg.margins.bottom + offset;
           } else {
             if (Plasmoid.configuration.offsetY > 0) {
               offset = Plasmoid.configuration.offsetY
             }
-            y = screen.y + screen.height - parent.height - height - panelSvg.margins.top - offset * 2.5;
+            y = screen.y + screen.height - anchorHeight - height - panelSvg.margins.top - offset * 2.5;
           }
         } else {
           y = vertMidPoint - height / 2
@@ -154,12 +166,12 @@ PlasmaCore.Dialog {
     FocusScope {
         id: fs
         focus: true
-        Layout.minimumWidth:  (root.cellSizeWidth * Plasmoid.configuration.numberColumns) + scrollBarMetrics.width + innerPadding*2
+        Layout.minimumWidth:  (root.gridCellWidth * Plasmoid.configuration.numberColumns) + scrollBarMetrics.width + innerPadding*2
         Layout.minimumHeight: main.headerLabelRow.height
                               + main.searchBar.height
                               + main.contentY.y
                               + main.itemSpacing * 3
-                              + root.cellSizeHeight * rows
+                              + (root.gridCellHeight * rows)
                               + innerPadding / 2
         Layout.maximumWidth: Layout.minimumWidth
         Layout.maximumHeight: Layout.minimumHeight

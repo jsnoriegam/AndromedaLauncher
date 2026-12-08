@@ -40,35 +40,19 @@ PlasmoidItem {
 
     signal reset
 
-    property bool isDash: false
-
     preferredRepresentation: fullRepresentation
 
     compactRepresentation: null
-    fullRepresentation: compactRepresentation
+    fullRepresentation: compactRepresentationComponent
 
     property QtObject globalFavorites: rootModel.favoritesModel
     property QtObject systemFavorites: rootModel.systemFavoritesModel
 
-    Plasmoid.icon: Plasmoid.configuration.useCustomButtonImage ? Plasmoid.configuration.customButtonImage : Plasmoid.configuration.icon
-
-
-    // onSystemFavoritesChanged: {
-    //     systemFavorites.favorites = Plasmoid.configuration.favoriteSystemActions;
-    // }
-
-    function action_menuedit() {
-        processRunner.runMenuEditor();
-    }
+    Plasmoid.icon: Plasmoid.configuration.icon
 
     Component {
-        id: compactRepresentation
+        id: compactRepresentationComponent
         CompactRepresentation { }
-    }
-
-    Component {
-        id: menuRepresentation
-        MenuRepresentation { }
     }
 
     Kicker.RootModel {
@@ -76,7 +60,7 @@ PlasmoidItem {
 
         autoPopulate: false
 
-        appNameFormat: 0// Plasmoid.configuration.appNameFormat
+        appNameFormat: 0
         flat: true
         sorted: true
         showSeparators: false
@@ -84,12 +68,11 @@ PlasmoidItem {
 
         showAllApps: true
         showAllAppsCategorized: false
-        showTopLevelItems: true//!kicker.isDash
-        showRecentApps: true // Plasmoid.configuration.showRecentApps
-        showRecentDocs: true //Plasmoid.configuration.showRecentDocs
+        showTopLevelItems: true
+        showRecentApps: true
+        showRecentDocs: true
         showPowerSession: false
-       // showRecentContacts: true//Plasmoid.configuration.showRecentContacts
-       // recentOrdering: 1 // Plasmoid.configuration.recentOrdering
+        recentOrdering: Plasmoid.configuration.recentOrdering
 
         onRecentOrderingChanged: {
             Plasmoid.configuration.recentOrdering = recentOrdering;
@@ -175,27 +158,12 @@ PlasmoidItem {
         imagePath: "dialogs/background"
     }
 
-    PlasmaComponents.Label {
-        id: toolTipDelegate
-
-        width: contentWidth
-        height: contentHeight
-
-        property Item toolTip
-
-        text: (toolTip != null) ? toolTip.text : ""
-    }
-
     PlasmaComponents.ScrollBar {
         id: scrollBarMetrics
         parent: kicker
         height: kicker.height
         anchors.right: parent.right
         visible: false
-    }
-
-    function resetDragSource() {
-        dragSource = null;
     }
 
      Plasmoid.contextualActions: [
@@ -208,7 +176,6 @@ PlasmoidItem {
     ]
 
     Component.onCompleted: {
-        //plasmoid.setAction("menuedit", i18n("Edit Applications..."));
         rootModel.refreshed.connect(reset);
     }
 }

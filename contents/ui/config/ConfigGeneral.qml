@@ -38,14 +38,12 @@ import org.kde.iconthemes as KIconThemes
 KCM.SimpleKCM {
     id: configGeneral
 
-    property bool isDash: (Plasmoid.pluginName === "org.kde.plasma.kickerdash")
-
-    property string cfg_icon: Plasmoid.configuration.icon
-    property bool cfg_useCustomButtonImage: Plasmoid.configuration.useCustomButtonImage
-    property string cfg_customButtonImage: Plasmoid.configuration.customButtonImage
-    property bool cfg_activationIndicator: Plasmoid.configuration.activationIndicator
-    property color cfg_indicatorColor: Plasmoid.configuration.indicatorColor
-    property bool cfg_enableGreeting: Plasmoid.configuration.enableGreeting
+    property string cfg_icon
+    property bool cfg_useCustomButtonImage
+    property string cfg_customButtonImage
+    property alias cfg_activationIndicator: activationIndicatorCheck.checked
+    property color cfg_indicatorColor
+    property alias cfg_enableGreeting: enableGreetingCheck.checked
     property alias cfg_defaultPage: defaultPage.currentIndex
     property alias cfg_pinnedModel: pinnedModel.currentIndex
 
@@ -166,11 +164,6 @@ KCM.SimpleKCM {
       id: activationIndicatorCheck
       Kirigami.FormData.label: i18n("Indicator:")
       text: i18n("Enabled")
-      checked: Plasmoid.configuration.activationIndicator
-      onCheckedChanged: {
-        Plasmoid.configuration.activationIndicator = checked
-        cfg_activationIndicator = checked
-      }
     }
     Button {
         id: colorButton
@@ -200,17 +193,12 @@ KCM.SimpleKCM {
       id: enableGreetingCheck
       Kirigami.FormData.label: i18n("Greeting:")
       text: i18n("Enabled")
-      checked: Plasmoid.configuration.enableGreeting
-      onCheckedChanged: {
-        Plasmoid.configuration.enableGreeting = checked
-        cfg_enableGreeting = checked
-        customGreeting.enabled = checked
-      }
     }
     TextField {
       id: customGreeting
       Kirigami.FormData.label: i18n("Custom Greeting Text:")
       placeholderText: i18n("No custom greeting set")
+      enabled: enableGreetingCheck.checked
     }
     Item {
         Kirigami.FormData.isSection: true
@@ -219,15 +207,11 @@ KCM.SimpleKCM {
       id: enableGlowCheck
       Kirigami.FormData.label: i18n("Glow")
       text: i18n("Enabled")
-      checked: Plasmoid.configuration.enableGlow
-      onCheckedChanged: {
-        Plasmoid.configuration.enableGlow = checked
-      }
     }
     ComboBox {
         id: glowColor
         Kirigami.FormData.label: i18n("Glow color:")
-        visible: Plasmoid.configuration.enableGlow
+        visible: enableGlowCheck.checked
         model: [
             i18n("Purple (Default)"),
             i18n("Blue"),
@@ -258,17 +242,12 @@ KCM.SimpleKCM {
     CheckBox {
       id: floating
       text: i18n("Floating")
-      onCheckedChanged: {
-        screenOffset.visible = checked
-        panelOffset.visible = checked
-      }
     }
     Slider {
       id: screenOffset
-      visible: Plasmoid.configuration.floating
+      visible: floating.checked
       Kirigami.FormData.label: i18n("Offset Screen Edge (0 is Default):")
       from: 0
-      value: 0
       to: 100
       stepSize: 1
       PlasmaComponents.ToolTip {
@@ -277,10 +256,9 @@ KCM.SimpleKCM {
     }
     Slider {
       id: panelOffset
-      visible: Plasmoid.configuration.floating
+      visible: floating.checked
       Kirigami.FormData.label: i18n("Offset Panel (0 is Default):")
       from: 0
-      value: 0
       to: 100
       stepSize: 1
       PlasmaComponents.ToolTip {
@@ -325,7 +303,6 @@ KCM.SimpleKCM {
       id: useSystemFontSettings
       Kirigami.FormData.label: i18n("Use system font settings")
       text: i18n("Enabled")
-      checked: Plasmoid.configuration.useSystemFontSettings
     }
   }
 }

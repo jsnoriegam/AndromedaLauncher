@@ -31,7 +31,8 @@ Item {
     id: root
 
     property QtObject dashWindow: null
-    readonly property bool useCustomButtonImage: (Plasmoid.configuration.useCustomButtonImage && Plasmoid.configuration.customButtonImage.length != 0)
+    readonly property bool useCustomButtonImage: Plasmoid.configuration.useCustomButtonImage
+        && String(Plasmoid.configuration.customButtonImage || "").length > 0
 
     Kirigami.Icon {
         id: buttonIcon
@@ -40,49 +41,49 @@ Item {
         height: Plasmoid.configuration.activationIndicator ? parent.height * 0.65 : parent.height
         anchors.centerIn: parent
 
-        source: useCustomButtonImage ? Plasmoid.configuration.customButtonImage : Plasmoid.configuration.icon
+        source: root.useCustomButtonImage ? Plasmoid.configuration.customButtonImage : Plasmoid.configuration.icon
 
         active: mouseArea.containsMouse
 
         smooth: true
 
         Rectangle {
-          id: indicator
-          width: 0
-          anchors.horizontalCenter: parent.horizontalCenter
-          height: 3 * 1
-          radius: 10
-          y: parent.height + height
-          color: Plasmoid.configuration.indicatorColor
-          visible: Plasmoid.configuration.activationIndicator
+            id: indicator
+            width: 0
+            anchors.horizontalCenter: parent.horizontalCenter
+            height: 3
+            radius: 10
+            y: parent.height + height
+            color: Plasmoid.configuration.indicatorColor
+            visible: Plasmoid.configuration.activationIndicator
 
-          states: [
-            State { name: "inactive"
-            when: !dashWindow.visible
-            PropertyChanges {
-                target: indicator
-                width: 0
-
-              }
-            },
-            State { name: "active"
-            when: dashWindow.visible
-            PropertyChanges {
-                target: indicator
-                width: parent.width * 0.65
-              }
-            }
-          ]
-          transitions: [
-            Transition {
-              NumberAnimation { properties: 'width'; duration: 60}
-            }
-          ]
+            states: [
+                State {
+                    name: "inactive"
+                    when: !root.dashWindow || !root.dashWindow.visible
+                    PropertyChanges {
+                        target: indicator
+                        width: 0
+                    }
+                },
+                State {
+                    name: "active"
+                    when: root.dashWindow && root.dashWindow.visible
+                    PropertyChanges {
+                        target: indicator
+                        width: parent.width * 0.65
+                    }
+                }
+            ]
+            transitions: [
+                Transition {
+                    NumberAnimation { properties: "width"; duration: 60 }
+                }
+            ]
         }
     }
 
-    MouseArea
-    {
+    MouseArea {
         id: mouseArea
 
         anchors.fill: parent
@@ -90,14 +91,23 @@ Item {
         hoverEnabled: true
 
         onClicked: {
-            dashWindow.visible = !dashWindow.visible;
+            if (root.dashWindow) {
+                root.dashWindow.visible = !root.dashWindow.visible;
+            }
         }
     }
 
+    Component {
+        id: menuRepresentationComponent
+        MenuRepresentation { }
+    }
+
     Component.onCompleted: {
-        dashWindow = Qt.createQmlObject("MenuRepresentation {}", root);
-        plasmoid.activated.connect(function() {
-            dashWindow.visible = !dashWindow.visible;
+        dashWindow = menuRepresentationComponent.createObject(root);
+        Plasmoid.activated.connect(function() {
+            if (dashWindow) {
+                dashWindow.visible = !dashWindow.visible;
+            }
         });
     }
 }

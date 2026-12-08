@@ -47,8 +47,8 @@ Item {
 
   property bool isDraging: false
 
-  property bool hasActionList: ((model.favoriteId !== null)
-      || (("hasActionList" in model) && (model.hasActionList !== null)))    
+  property bool hasActionList: ((("favoriteId" in model) && model.favoriteId !== null && model.favoriteId !== undefined)
+      || (("hasActionList" in model) && model.hasActionList !== null && model.hasActionList !== undefined))
 
   property Item dragIconItem: appicon
   readonly property Flickable view: ListView.view ?? GridView.view
@@ -67,11 +67,11 @@ Item {
   }
 
   onAboutToShowActionMenu: actionMenu => {
-        const actionList = (model.hasActionList !== null) ? model.actionList : [];
+        const actionList = (("hasActionList" in model) && model.hasActionList !== null && model.hasActionList !== undefined) ? model.actionList : [];
         Tools.fillActionMenu(i18n, actionMenu, actionList, globalFavorites, model.favoriteId);
     }
   onActionTriggered: (actionId, actionArgument) => {
-      if (Tools.triggerAction(triggerModel, model.index, actionId, actionArgument) === true) {
+      if (Tools.triggerAction(triggerModel, favItem.index, actionId, actionArgument) === true) {
             kicker.expanded = false;
         }
   }

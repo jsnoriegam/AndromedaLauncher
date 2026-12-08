@@ -39,6 +39,7 @@ GridView {
 
     property bool showScrollBar: true
     readonly property int columns: plasmoid.configuration.numberColumns
+    readonly property int iconSpacing: plasmoid.configuration.iconSpacing
 
     focus: true
     clip: true
@@ -53,8 +54,8 @@ GridView {
 
     highlightMoveDuration: 0
 
-    cellWidth: root.cellSizeWidth
-    cellHeight: root.cellSizeHeight
+    cellWidth: root.cellSizeWidth + iconSpacing
+    cellHeight: root.cellSizeHeight + iconSpacing
 
     highlight: Highlight {
         hideBg: plasmoid.configuration.enableGlow

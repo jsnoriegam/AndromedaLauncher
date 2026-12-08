@@ -39,9 +39,18 @@ Rectangle {
     property bool hideBg: false
 
     width: {
-        const view = ListView.view;
-        return view ? view.width - view.leftMargin - view.rightMargin : undefined;
-    } 
+        const listView = ListView.view;
+        if (listView) {
+            return listView.width - listView.leftMargin - listView.rightMargin;
+        }
+
+        const gridView = GridView.view;
+        if (gridView) {
+            return gridView.cellWidth - (gridView.iconSpacing || 0);
+        }
+
+        return 0;
+    }
 
     radius: 10
     z: -20

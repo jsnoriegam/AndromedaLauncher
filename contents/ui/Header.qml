@@ -43,7 +43,8 @@ Item {
       function systemFavoritesContainsRow(sourceRow, sourceParent) {
           const FavoriteIdRole = sourceModel.KItemModels.KRoleNames.role("favoriteId");
           const favoriteId = sourceModel.data(sourceModel.index(sourceRow, 0, sourceParent), FavoriteIdRole);
-          return String(Plasmoid.configuration.systemFavorites).includes(favoriteId);
+          const favoriteIds = Plasmoid.configuration.favoriteSystemActions || [];
+          return favoriteIds.indexOf(favoriteId) !== -1;
       }
 
       function trigger(index) {
@@ -53,7 +54,7 @@ Item {
 
       Component.onCompleted: {
           Plasmoid.configuration.valueChanged.connect((key, value) => {
-              if (key === "systemFavorites") {
+              if (key === "favoriteSystemActions") {
                   invalidateFilter();
               }
           });
@@ -61,16 +62,9 @@ Item {
   }
 
   FilteredModel {
-    id: filteredButtonsModel
-    filterRowCallback: (sourceRow, sourceParent) =>
-        systemFavoritesContainsRow(sourceRow, sourceParent)
-  }
-
-  FilteredModel {
       id: filteredMenuItemsModel
-      filterRowCallback: root.shouldCollapseButtons
-          ? null /*i.e. keep all rows*/
-          : (sourceRow, sourceParent) => !systemFavoritesContainsRow(sourceRow, sourceParent)
+      filterRowCallback: (sourceRow, sourceParent) =>
+          !systemFavoritesContainsRow(sourceRow, sourceParent)
   }
 
   PC3.RoundButton {

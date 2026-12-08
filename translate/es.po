@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: plasma_applet_AndromedaLauncher\n"
 "Report-Msgid-Bugs-To: https://github.com/EliverLara/AndromedaLauncher\n"
-"POT-Creation-Date: 2026-01-04 16:56-0600\n"
+"POT-Creation-Date: 2026-03-05 19:11-0500\n"
 "PO-Revision-Date: 2026-03-24 21:00-0300\n"
 "Last-Translator: Gregorio Troncoso <gregolauty94@gmail.com>\n"
 "Language-Team: Spanish (Latin America) <kde-i18n-es@kde.org>\n"
@@ -19,11 +19,11 @@ msgstr ""
 
 #: ../metadata.json
 msgid "Andromeda Launcher"
-msgstr ""
+msgstr "Lanzador Andromeda"
 
 #: ../metadata.json
 msgid "A modern Launcher for plasma!"
-msgstr ""
+msgstr "¡Un lanzador moderno para Plasma!"
 
 # tools.js
 #: ../contents/code/tools.js
@@ -54,6 +54,10 @@ msgstr "General"
 #: ../contents/config/config.qml
 msgid "Lists and grids"
 msgstr "Listas y cuadrículas"
+
+#: ../contents/ui/AllAppsList.qml
+msgid "All Applications"
+msgstr "Todas las aplicaciones"
 
 # ConfigGeneral.qml
 #: ../contents/ui/config/ConfigGeneral.qml
@@ -228,8 +232,8 @@ msgid "All applications view:"
 msgstr "Vista de todas las aplicaciones:"
 
 #: ../contents/ui/config/ListAndGrid.qml
-msgid "show items in grid"
-msgstr "Mostrar en cuadrícula"
+msgid "Show items in grid"
+msgstr "Mostrar elementos en cuadrícula"
 
 #: ../contents/ui/config/ListAndGrid.qml
 msgid "Grid icon size:"
@@ -259,6 +263,10 @@ msgstr "Número de columnas en cuadrícula"
 msgid "Number of rows in grid"
 msgstr "Número de filas en cuadrícula"
 
+#: ../contents/ui/config/ListAndGrid.qml
+msgid "Space between icons"
+msgstr "Separación entre iconos"
+
 # Greeting.qml
 #: ../contents/ui/Greeting.qml
 msgid "Hi, %1"
@@ -266,11 +274,11 @@ msgstr "¡Hola, %1!"
 
 #: ../contents/ui/Greeting.qml
 msgid "%1@%2"
-msgstr ""
+msgstr "%1@%2"
 
 #: ../contents/ui/main.qml
 msgid "Edit Applications…"
-msgstr ""
+msgstr "Editar aplicaciones…"
 
 # MainView.qml
 #: ../contents/ui/MainView.qml
@@ -292,9 +300,12 @@ msgstr "Todas las apps"
 #: ../contents/ui/RunnerList.qml
 msgctxt "@info:status"
 msgid "No matches"
-msgstr ""
+msgstr "Sin coincidencias"
 
 # SearchBar.qml
 #: ../contents/ui/SearchBar.qml
 msgid "Search..."
 msgstr "Buscar..."
+
+#~ msgid "show items in grid"
+#~ msgstr "Mostrar en cuadrícula"

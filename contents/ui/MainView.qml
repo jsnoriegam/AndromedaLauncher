@@ -40,7 +40,7 @@ Item {
   readonly property color bgColor: Kirigami.Theme.backgroundColor
   readonly property color highlightColor: Kirigami.Theme.highlightColor
   readonly property color highlightedTextColor: Kirigami.Theme.highlightedTextColor
-  readonly property bool isTop: plasmoid.location == PlasmaCore.Types.TopEdge & plasmoid.configuration.launcherPosition != 2 & !plasmoid.configuration.floating
+  readonly property bool isTop: plasmoid.location == PlasmaCore.Types.TopEdge && plasmoid.configuration.launcherPosition != 2 && !plasmoid.configuration.floating
 
   readonly property color glowColor1: plasmoid.configuration.glowColor == 0 ? "#D300DC" :
                                       plasmoid.configuration.glowColor == 1 ? "#20bdff" :
@@ -59,7 +59,7 @@ Item {
   property alias headerLabelRow: headerLabelRow
   property alias searchBar: searchBar
   property alias contentY: backdrop
-  property int itemSpacing: 8
+  readonly property int itemSpacing: 8
 
   KCoreAddons.KUser {
       id: kuser
@@ -68,12 +68,16 @@ Item {
   function reset(){
     showAllApps = false;
     searchBar.textField.clear();
-    searchBar.textField.forceActiveFocus();
     stack.replace(pinnedAppsComponent)
-    headerLabelRow.reset();
+    if (main.visible) {
+      searchBar.textField.forceActiveFocus();
+    }
   }
 
-  onPinnedModelChanged: headerLabelRow.reset()
+  function categoryIndex() {
+    const appList = stack.currentItem;
+    return (showAllApps && appList && appList.currentStateIndex !== undefined) ? appList.currentStateIndex : -1;
+  }
 
   Rectangle {
     id: backdrop
@@ -143,19 +147,8 @@ Item {
     RowLayout {
       id: headerLabelRow
       visible: !searching
+      spacing: Kirigami.Units.smallSpacing
 
-      function reset() {
-        if(showAllApps) {
-          var appList = stack.currentItem
-          var currentCategory = appList.getCurrentCategory();
-          mainLabelGrid.text = currentCategory.name;
-          sortingImage.source = currentCategory.icon;
-          appList.updateShowedModel(currentCategory.index);
-        } else {
-          mainLabelGrid.text =  pinnedModel == 0 ? i18n("Favorite Apps") : i18n("Recent Apps");
-        }
-      }
-        
       Kirigami.Icon {
         id: headerLabel
         source:  Qt.resolvedUrl("icons/feather/star.svg")
@@ -169,6 +162,9 @@ Item {
 
       Kirigami.Icon {
         id: sortingImage
+        source: (main.showAllApps && !main.searching && stack.currentItem && stack.currentItem.currentCategory)
+            ? stack.currentItem.currentCategory.icon
+            : ""
         Layout.preferredHeight: 15
         Layout.preferredWidth: 15
         Layout.fillHeight: false
@@ -177,21 +173,38 @@ Item {
 
       PlasmaComponents.Label {
         id: mainLabelGrid
+        visible: !main.showAllApps
         font.family: textFont
         font.pointSize: textSize
         Layout.fillWidth: true
-        MouseArea {
-          anchors.fill: parent
-          cursorShape: Qt.PointingHandCursor
-          hoverEnabled: true
-          enabled: showAllApps && !searching
-          acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-          onClicked: {
-            var appList = stack.currentItem;
-            if (mouse.button == Qt.LeftButton) { appList.incrementCurrentStateIndex() }
-            else if (mouse.button == Qt.RightButton) { appList.decrementCurrentStateIndex() }
-            else if (mouse.button == Qt.MiddleButton) { appList.resetCurrentStateIndex() }
-            headerLabelRow.reset();
+        text: pinnedModel == 0 ? i18n("Favorite Apps") : i18n("Recent Apps")
+      }
+
+      PlasmaComponents.ComboBox {
+        id: categoryCombo
+        visible: main.showAllApps
+        Layout.fillWidth: true
+        Layout.minimumWidth: Kirigami.Units.gridUnit * 9
+        font.family: textFont
+        font.pointSize: textSize
+        textRole: "text"
+        model: {
+          const appList = stack.currentItem;
+          if (!main.showAllApps || !appList || !appList.appsCategoriesList) {
+            return [];
+          }
+          return appList.appsCategoriesList.map(category => ({ text: category.name }));
+        }
+        currentIndex: main.categoryIndex()
+        onActivated: index => {
+          const appList = stack.currentItem;
+          if (appList && appList.setCurrentCategory) {
+            appList.setCurrentCategory(index);
+            // Selecting an entry writes currentIndex internally and breaks the
+            // binding above, so restore it to keep the selector in sync with
+            // the list whenever the category changes from elsewhere.
+            categoryCombo.currentIndex = Qt.binding(main.categoryIndex);
+            searchBar.textField.forceActiveFocus(Qt.TabFocusReason);
           }
         }
       }
@@ -221,7 +234,6 @@ Item {
         onClicked: {
           showAllApps = !showAllApps;
           stack.replace(showAllApps ? allAppsComponent : pinnedAppsComponent)
-          headerLabelRow.reset();
           searchBar.textField.forceActiveFocus(Qt.BacktabFocusReason);
         }
         background: Rectangle {
@@ -270,15 +282,13 @@ Item {
             visible: plasmoid.configuration.enableGlow && !searching
         }
       }
-
-      Component.onCompleted: headerLabelRow.reset()
     }
 
     StackView {
       id: stack
       initialItem: pinnedAppsComponent
       Layout.fillWidth: true
-      Layout.preferredHeight: root.cellSizeHeight*root.rows
+      Layout.preferredHeight: root.gridCellHeight * root.rows
       Keys.priority: Keys.AfterItem
       Keys.forwardTo: searchBar.textField
     }
@@ -322,10 +332,8 @@ Item {
       stack.replace(searchComponent)
     } else if(showAllApps) {
       stack.replace(allAppsComponent);
-       headerLabelRow.reset();
     } else { 
       stack.replace(pinnedAppsComponent);
-       headerLabelRow.reset();
     }
   }
 }

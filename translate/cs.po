@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AndromedaLauncher\n"
 "Report-Msgid-Bugs-To: https://github.com/EliverLara/AndromedaLauncher\n"
-"POT-Creation-Date: 2026-01-04 16:56-0600\n"
+"POT-Creation-Date: 2026-03-05 19:11-0500\n"
 "PO-Revision-Date: 2026-02-18 13:34+0100\n"
 "Last-Translator: lorduskordus <lorduskordus@gmail.com>\n"
 "Language-Team: \n"
@@ -53,6 +53,10 @@ msgstr "Obecné"
 #: ../contents/config/config.qml
 msgid "Lists and grids"
 msgstr "Seznamy a mřížky"
+
+#: ../contents/ui/AllAppsList.qml
+msgid "All Applications"
+msgstr ""
 
 #: ../contents/ui/config/ConfigGeneral.qml
 msgid "Icon:"
@@ -225,8 +229,8 @@ msgid "All applications view:"
 msgstr "Zobrazení všech aplikací:"
 
 #: ../contents/ui/config/ListAndGrid.qml
-msgid "show items in grid"
-msgstr "Zobrazit položky v mřížce"
+msgid "Show items in grid"
+msgstr ""
 
 #: ../contents/ui/config/ListAndGrid.qml
 msgid "Grid icon size:"
@@ -255,6 +259,10 @@ msgstr "Množství sloupců v mřížce"
 #: ../contents/ui/config/ListAndGrid.qml
 msgid "Number of rows in grid"
 msgstr "Množství řádků v mřížce"
+
+#: ../contents/ui/config/ListAndGrid.qml
+msgid "Space between icons"
+msgstr ""
 
 #: ../contents/ui/Greeting.qml
 msgid "Hi, %1"
@@ -292,3 +300,6 @@ msgstr "Žádné shody"
 #: ../contents/ui/SearchBar.qml
 msgid "Search..."
 msgstr "Vyhledat..."
+
+#~ msgid "show items in grid"
+#~ msgstr "Zobrazit položky v mřížce"

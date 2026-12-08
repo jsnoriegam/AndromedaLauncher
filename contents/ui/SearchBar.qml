@@ -37,8 +37,7 @@ Rectangle {
             }
             focus: true
             onTextChanged: {
-                textField.forceActiveFocus(Qt.ShortcutFocusReason)
-                runnerModel.query = text;   
+                runnerModel.query = text;
             }
 
             Keys.onPressed: event => {
