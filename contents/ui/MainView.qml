@@ -56,6 +56,14 @@ Item {
 
   property int pinnedModel: plasmoid.configuration.pinnedModel
 
+  readonly property var currentCategory: {
+    if (!showAllApps) {
+      return null;
+    }
+    const appList = stack.currentItem;
+    return (appList && appList.currentCategory) ? appList.currentCategory : null;
+  }
+
   property alias headerLabelRow: headerLabelRow
   property alias searchBar: searchBar
   property alias contentY: backdrop
@@ -74,9 +82,14 @@ Item {
     }
   }
 
-  function categoryIndex() {
+  function openCategoryMenu() {
     const appList = stack.currentItem;
-    return (showAllApps && appList && appList.currentStateIndex !== undefined) ? appList.currentStateIndex : -1;
+    if (!appList || !appList.appsCategoriesList) {
+      return;
+    }
+
+    categoryPopup.currentCategoryIndex = appList.currentStateIndex;
+    categoryPopup.open();
   }
 
   Rectangle {
@@ -162,8 +175,8 @@ Item {
 
       Kirigami.Icon {
         id: sortingImage
-        source: (main.showAllApps && !main.searching && stack.currentItem && stack.currentItem.currentCategory)
-            ? stack.currentItem.currentCategory.icon
+        source: (main.showAllApps && !main.searching && main.currentCategory)
+            ? main.currentCategory.icon
             : ""
         Layout.preferredHeight: 15
         Layout.preferredWidth: 15
@@ -173,49 +186,19 @@ Item {
 
       PlasmaComponents.Label {
         id: mainLabelGrid
-        visible: !main.showAllApps
         font.family: textFont
         font.pointSize: textSize
         Layout.fillWidth: true
-        text: pinnedModel == 0 ? i18n("Favorite Apps") : i18n("Recent Apps")
-      }
+        elide: Text.ElideRight
+        text: main.showAllApps
+            ? (main.currentCategory ? main.currentCategory.name : "")
+            : (pinnedModel == 0 ? i18n("Favorite Apps") : i18n("Recent Apps"))
 
-      Item {
-        id: categorySelector
-        visible: main.showAllApps
-        Layout.fillWidth: true
-        Layout.minimumWidth: Kirigami.Units.gridUnit * 9
-        Layout.preferredHeight: categoryCombo.implicitHeight
-
-        PlasmaComponents.ComboBox {
-          id: categoryCombo
-          anchors.left: parent.left
-          anchors.right: parent.right
-          anchors.verticalCenter: parent.verticalCenter
-          implicitWidth: Kirigami.Units.gridUnit * 12
-          implicitHeight: Kirigami.Units.gridUnit * 2.5
-          font.family: textFont
-          font.pointSize: textSize
-          textRole: "text"
-          model: {
-            const appList = stack.currentItem;
-            if (!main.showAllApps || !appList || !appList.appsCategoriesList) {
-              return [];
-            }
-            return appList.appsCategoriesList.map(category => ({ text: category.name }));
-          }
-          currentIndex: main.categoryIndex()
-          onActivated: index => {
-            const appList = stack.currentItem;
-            if (appList && appList.setCurrentCategory) {
-              appList.setCurrentCategory(index);
-              // Selecting an entry writes currentIndex internally and breaks the
-              // binding above, so restore it to keep the selector in sync with
-              // the list whenever the category changes from elsewhere.
-              categoryCombo.currentIndex = Qt.binding(main.categoryIndex);
-              searchBar.textField.forceActiveFocus(Qt.TabFocusReason);
-            }
-          }
+        MouseArea {
+          anchors.fill: parent
+          enabled: main.showAllApps && !main.searching
+          cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+          onClicked: main.openCategoryMenu()
         }
       }
 
@@ -337,6 +320,87 @@ Item {
       Keys.forwardTo: stack.currentItem.viewItem
     }
   }
+
+  Popup {
+    id: categoryPopup
+
+    parent: mainLabelGrid
+    x: 0
+    y: mainLabelGrid.height
+    width: 280
+    height: Math.min(categoryList.contentHeight + 8, 420)
+    padding: 4
+    modal: false
+    closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
+
+    property int currentCategoryIndex: 0
+
+    onOpened: {
+      categoryList.positionViewAtBeginning();
+    }
+
+    background: Rectangle {
+      color: main.bgColor
+      radius: 8
+      border.width: 1
+      border.color: main.contrastBgColor
+    }
+
+    contentItem: ListView {
+      id: categoryList
+
+      clip: true
+      currentIndex: categoryPopup.currentCategoryIndex
+      model: main.showAllApps && stack.currentItem ? stack.currentItem.appsCategoriesList : []
+
+      delegate: Item {
+        required property int index
+        required property var modelData
+
+        width: ListView.view.width
+        height: 32
+
+        Rectangle {
+          anchors.fill: parent
+          anchors.margins: 2
+          radius: 6
+          color: (categoryMouse.containsMouse || index === categoryPopup.currentCategoryIndex)
+              ? main.contrastBgColor
+              : "transparent"
+        }
+
+        PlasmaComponents.Label {
+          anchors.fill: parent
+          anchors.leftMargin: 10
+          anchors.rightMargin: 10
+          verticalAlignment: Text.AlignVCenter
+          text: modelData.name
+          color: main.textColor
+          elide: Text.ElideRight
+          font.family: main.textFont
+          font.pointSize: main.textSize
+        }
+
+        MouseArea {
+          id: categoryMouse
+
+          anchors.fill: parent
+          hoverEnabled: true
+          cursorShape: Qt.PointingHandCursor
+
+          onClicked: {
+            const appList = stack.currentItem;
+            if (appList && appList.setCurrentCategory) {
+              appList.setCurrentCategory(index);
+            }
+            categoryPopup.close();
+            searchBar.textField.forceActiveFocus(Qt.TabFocusReason);
+          }
+        }
+      }
+    }
+  }
+
   onSearchingChanged: {
     if(searching){
       stack.replace(searchComponent)
